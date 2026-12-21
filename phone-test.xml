@@ -1,10 +1,36 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Response>
-  <Say voice="Polly.Joanna">
-    Thank you for calling F T C, For The Culture.
-    Welcome to our South Asian youth basketball program.
-    Your phone system is working successfully.
-    Have a wonderful day.
+
+  <Say voice="Polly.Joanna" language="en-US">
+    Welcome to F T C, For The Culture.
+    South Asian Youth Basketball.
   </Say>
+
+  <Pause length="1"/>
+
+  <Say voice="Polly.Joanna" language="en-US">
+    For English, press 1.
+  </Say>
+
+  <Pause length="1"/>
+
+  <Say voice="Google.pa-IN-Standard-A" language="pa-IN">
+    ਪੰਜਾਬੀ ਵਿੱਚ ਜਾਣਕਾਰੀ ਲਈ ਦੋ ਦਬਾਓ।
+  </Say>
+
+  <Pause length="1"/>
+
+  <Say voice="Google.hi-IN-Standard-A" language="hi-IN">
+    हिंदी में जानकारी के लिए तीन दबाएँ।
+  </Say>
+
+  <Pause length="2"/>
+
+  <Say voice="Polly.Joanna" language="en-US">
+    This concludes our language test.
+    Thank you for calling F T C.
+  </Say>
+
   <Hangup/>
+
 </Response>
