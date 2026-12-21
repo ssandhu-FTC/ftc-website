@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Response>
+  <Say voice="Polly.Joanna">
+    Thank you for calling F T C, For The Culture.
+    Welcome to our South Asian youth basketball program.
+    Your phone system is working successfully.
+    Have a wonderful day.
+  </Say>
+  <Hangup/>
+</Response>
