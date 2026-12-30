@@ -1,0 +1,41 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Practice schedule | FTC Hoops</title>
+<style>body{margin:0;background:#fff9ec;color:#102920;font:17px/1.5 Arial}header{background:#10372b;color:white;padding:24px;border-bottom:5px solid #ff821a}header a{color:white;font-weight:bold}main,header div{max-width:880px;margin:auto}main{padding:20px}article{background:white;border-left:5px solid #126949;padding:16px;margin:12px 0;break-inside:avoid}h1,h2,p{margin:5px 0}button,input,select{padding:10px;font:inherit;border:1px solid #acbcb6;border-radius:6px;margin:4px}button{background:#10372b;color:white;cursor:pointer}a{color:#095a43}article.closed{border-color:#bc301a;color:#912312}#list.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px}@media print{button,select,input,.controls,article a{display:none}header{color:black;background:white}article{margin:4px;padding:6px}}</style>
+<header><div><a href="/">← FTC HOOPS</a><h1>Practice schedule</h1>All teams · Pacific time</div></header>
+<main><div class=controls><label>Month <input type=month id=m></label><button id=go>Show month</button><button onclick="document.getElementById('list').classList.toggle('grid')">Grid / list</button><button onclick="print()">Print / PDF</button></div>
+<h2 id=title></h2><p id=status role=status></p><div id=list></div><p>Calendar downloads are snapshots. Check this page for changes before leaving home.</p></main>
+<script>
+const el=id=>document.getElementById(id), today=new Date().toLocaleDateString('sv-SE',{timeZone:'America/Los_Angeles'})
+const query=new URLSearchParams(location.search).get('month')
+el('m').value=/^20\d\d-(0[1-9]|1[012])$/.test(query)?query:today.slice(0,7)
+let seq=0
+function stamp(day,time){return day.replaceAll('-','')+'T'+time.replace(':','')+'00'}
+function clock(t){let h=+t.slice(0,2);return (h%12||12)+t.slice(2)+(h<12?' AM':' PM')}
+async function load(){
+ const n=++seq,month=el('m').value
+ el('list').textContent='';el('title').textContent=month;el('status').textContent='Loading…'
+ try{
+ if(!/^20\d\d-(0[1-9]|1[012])$/.test(month))throw Error()
+ const res=await fetch('https://ftc-media-studio.ssandhu.workers.dev/site/practices',{cache:'no-store'})
+ const data=(await res.json()).find(d=>d.month===month)
+ if(n!==seq)return
+ el('status').textContent=data?'Updated '+new Date(data.updated).toLocaleString('en-US',{timeZone:'America/Los_Angeles'})+' PT':'No practices published for this month.'
+ if(!data)return
+ let next=true
+ for(let x of data.rows){
+ const box=document.createElement('article');el('list').append(box)
+ function add(tag,text){let a=document.createElement(tag);a.textContent=text;box.append(a);return a}
+ if(x.cancelled){box.className='closed';add('strong','CANCELLED')}
+ else if(next&&x.day>=today){add('strong',x.day===today?'TODAY':'NEXT THIS MONTH');next=false}
+ add('h2',new Date(x.day+'T12:00').toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'}))
+ add('b',clock(x.start)+' – '+clock(x.end)+' PT');add('p',x.gym+' · '+x.address);if(x.note)add('p',x.note)
+ if(x.cancelled)continue
+ add('a','Directions').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(x.address)
+ const dates=stamp(x.day,x.start)+'/'+stamp(x.day,x.end)
+ add('a',' · Google Calendar').href='https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:'FTC Hoops practice',location:x.gym+', '+x.address,dates,ctz:'America/Los_Angeles'})
+ const link=add('a',' · Apple / ICS');link.download='FTC-'+x.day+'.ics'
+ link.href='data:text/calendar;charset=utf-8,'+encodeURIComponent(['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//FTC Hoops//Practice//EN','BEGIN:VEVENT','UID:'+x.day+'@ftchoops.org','DTSTAMP:'+new Date(data.updated).toISOString().replace(/[-:]/g,'').slice(0,15)+'Z','DTSTART;TZID=America/Los_Angeles:'+stamp(x.day,x.start),'DTEND;TZID=America/Los_Angeles:'+stamp(x.day,x.end),'SUMMARY:FTC Hoops practice','LOCATION:'+(x.gym+' '+x.address).replace(/[\\,;\r\n]/g,' '),'END:VEVENT','END:VCALENDAR',''].join('\r\n'))
+ }
+ }catch{if(n===seq)el('status').textContent='Unable to load practices. Please try again or contact FTC.'}
+}
+el('go').onclick=el('m').onchange=load;load()
+</script></html>
